@@ -1,5 +1,5 @@
-import {shuffle} from './collection.js'
-import {doors} from './layout.js'
+import {shuffle} from './collection.js?v=cast3d-01'
+import {doors} from './layout.js?v=cast3d-01'
 // Each internal edge appears twice, traversed in opposite directions.
 const pathFor=(i,n)=>{
  const x=i%n,y=Math.floor(i/n)

@@ -1,8 +1,8 @@
-import {T,accelerated,paint,point,PI,cos,sin,hypot,abs,max,min,clamp,group,pool,box,texture} from './stage.js'
-import {sky,logo,shadow,buildCity,roomSet,hidingSpot} from './district.js'
-import {character} from './rig.js'
-import {vehicle} from './rides.js'
-import {blocked} from './layout.js'
+import {T,accelerated,paint,point,PI,cos,sin,hypot,abs,max,min,clamp,group,pool,box,texture} from './stage.js?v=cast3d-01'
+import {sky,logo,shadow,buildCity,roomSet,hidingSpot} from './district.js?v=cast3d-01'
+import {character} from './rig.js?v=cast3d-01'
+import {vehicle} from './rides.js?v=cast3d-01'
+import {blocked,doors} from './layout.js?v=cast3d-01'
 const {city,step}=buildCity()
 const canvas=document.querySelector('#city'),ctx=canvas.getContext('2d',{alpha:false})
 const postAnchor=new T.Vector3(),camera=new T.PerspectiveCamera(),scene=group(),movers=group(city),indoors=new Map()
@@ -151,10 +151,10 @@ export function render(s){
   if(hypot(p.x-hero.x,p.z-hero.z)>30||(!room&&blocked(camera.position.x,camera.position.z,p.x,p.z,-.05)&&camera.near<.3))continue
   let i=p.local?p.index:p.style-1,key=(p.customer?'shop':p.local?'street':'staff')+i+!!p.bag
   if(!people.has(key)){
-   let b=character(scene,p.local?2:3,i,p.bag)
+   let b=character(scene,p.customer?4:p.local?2:3,i,p.bag)
    b.sh=pool(scene,shadow,0,0,1.27,.91,.062);people.set(key,b)
   }
-  let b=people.get(key);b.pose(p,t)
+  let b=people.get(key);b.pose(p,t,false,0,hypot(camera.position.x-p.x,camera.position.z-p.z))
   b.root.visible=b.sh.visible=!nearLens(b.root,hero,.56)
   b.sh.position.x=p.x;b.sh.position.z=p.z
  }
@@ -205,6 +205,17 @@ function finish(s){
  }
  if(!room&&s.light>.18){
   ctx.globalCompositeOperation='screen';ctx.globalAlpha=s.light
+  for(const p of doors){
+   const x=p.wallX+p.nx*.44,z=p.wallZ+p.nz*.44
+   const dx=camera.position.x-x,dz=camera.position.z-z
+   if(dx*p.nx+dz*p.nz<=.08||dx*dx+dz*dz>900||blocked(camera.position.x,camera.position.z,x,z))continue
+   const office=p.theme===7,book=p.theme===8
+   for(let side of [-1,1]){
+    const k=side*(office?1.72:book?1.96:p.theme===0?1.54:1.41)
+    const [u,v,d]=point(x+k*p.nz,book?2.76:office?2.31:p.theme===0?1.84:1.93,z-k*p.nx)
+    if(d>1.3)bloom(u,v,min(h*.14,h*.47/d),'#ffcf7b87')
+   }
+  }
   for(let car of [...s.fleet,...s.traffic]){
    if(car===ride||hypot(car.x-hero.x,car.z-hero.z)>25||blocked(hero.x,hero.z,car.x,car.z))continue
    const a=car.a,x=car.x+sin(a)*(car.bike?.68:2.21),z=car.z-cos(a)*(car.bike?.68:2.21)

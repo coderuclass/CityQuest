@@ -1,6 +1,6 @@
-import {T,texture,image,group,box,oval,cyl,gem,panel,pool,PI,sin,cos,abs,max,min,shape} from './stage.js'
-import {doors,blocks,roads} from './layout.js'
-import {signalState} from './drive.js'
+import {T,texture,image,group,box,oval,cyl,gem,panel,pool,PI,sin,cos,abs,max,min,shape} from './stage.js?v=cast3d-01'
+import {doors,blocks,roads} from './layout.js?v=cast3d-01'
+import {signalState} from './drive.js?v=cast3d-01'
 const [sky,logoImg,front,extra,book,interiors,other,art]=await Promise.all(['breeze.webp','logo.png','shops.png','more.png','bookfront.webp','interiors.webp','extras.webp','puzzle-cover.webp'].map(image))
 export {sky}
 export const logo=texture(480,160,c=>c.drawImage(logoImg,0,0,480,160),.86)
@@ -178,14 +178,57 @@ function fascia(t){
  letters.set(t,art)
  return art
 }
+// The display remains lit below the fascia while the upper storeys
+// fall into cool dusk. All branches of one chain share a single map.
+const showroom=new Map(),switches=[]
+function storeLights(mesh,kind){
+ const day=mesh.paint
+ if(!showroom.has(day)){
+  const night=texture(day.w,day.h,(ctx,w,h)=>{
+   const im=ctx.createImageData(w,h)
+   im.data.set(new Uint8ClampedArray(day.data.buffer))
+   ctx.putImageData(im,0,0)
+   ctx.scale(w,h)
+   const office=kind===7,top=office?0:kind===8?.55:.735
+   if(office){
+    const window=ctx.createLinearGradient(0,0,0,1)
+    window.addColorStop(0,'#34486dbb');window.addColorStop(.26,'#67889d77')
+    window.addColorStop(.29,'#ffc97a88');window.addColorStop(.87,'#f2af6155');window.addColorStop(1,'#412744bb')
+    ctx.fillStyle=window;ctx.fillRect(0,0,1,1)
+    ctx.fillStyle='#fff5cf';for(let x of [.165,.50,.835])ctx.fillRect(x-.081,.305,.162,.014)
+   }else{
+    const tint=ctx.createLinearGradient(0,0,0,1)
+    tint.addColorStop(0,'#0c163889');tint.addColorStop(top-.02,'#1114397a')
+    tint.addColorStop(top+.028,'#160a2300');tint.addColorStop(1,'#ff982412')
+    ctx.fillStyle=tint;ctx.fillRect(0,0,1,1)
+   }
+   ctx.globalCompositeOperation='screen'
+   for(const x of [.18,.50,.82]){
+    ctx.save();ctx.translate(x,top+(1-top)*.43);ctx.scale(.207,(1-top)*.69)
+    const light=ctx.createRadialGradient(0,0,.07,0,0,1)
+    light.addColorStop(0,office?'#ffdd8c55':'#ffbc5766')
+    light.addColorStop(.6,'#ff9e3330');light.addColorStop(1,'#ffb64b00')
+    ctx.fillStyle=light;ctx.fillRect(-1,-1,2,2);ctx.restore()
+   }
+  },1)
+  showroom.set(day,night)
+ }
+ switches.push({mesh,day,night:showroom.get(day)})
+}
+const spill=texture(128,128,(g,w,h)=>{
+ const q=g.createRadialGradient(64,64,2,64,64,64)
+ q.addColorStop(0,'#ffdf92a6');q.addColorStop(.46,'#f9c06968');q.addColorStop(1,'#ffb43a00')
+ g.fillStyle=q;g.fillRect(0,0,w,h)
+},.94)
+
 function frontBay(bay,p,awnings){
  const g=group(bay),color=finishes[p.theme]||stone[p.id%7]
  if(p.theme!==7){
-  panel(g,panels[p.theme],0,4.92,.045,11.9,9.84)
+  storeLights(panel(g,panels[p.theme],0,4.92,.045,11.9,9.84),p.theme)
   const t=p.theme,book=t===8,signY=book?5.04:t>=4?3.44:3.19
   const frame=book?0xc18a40:0x313248,doorH=book?4.29:2.46,halfW=book?1.69:1.14
   box(g,frame,0,signY,.156,11.68,1.26,.22)
-  panel(g,fascia(t),0,signY,.275,11.62,1.21)
+  panel(g,fascia(t),0,signY,.275,11.62,1.21).glow=1
   for(const side of [-1,1]){
    box(g,frame,side*halfW,doorH/2,.104,.095,doorH,.112)
    box(g,frame,side*.037,doorH/2,.096,.063,doorH,.093)
@@ -224,7 +267,7 @@ function frontBay(bay,p,awnings){
   box(g,stone[p.id%7],0,2.65,.045,11.93,5.3,.08)
   for(let s of [-1,1]){
    box(g,navy,s*3.74,2,.11,3.96,3.7,.17)
-   panel(g,glass[p.id%3],s*3.74,2,.21,3.66,3.39)
+   storeLights(panel(g,glass[p.id%3],s*3.74,2,.21,3.66,3.39),7)
    for(let x of [-.61,.61])box(g,navy,s*3.74+x,2,.23,.065,3.4,.069)
    box(g,navy,s*3.74,2.96,.23,3.71,.061,.074)
    box(g,white,s*3.74,.26,.254,4,.12,.33)
@@ -236,7 +279,7 @@ function frontBay(bay,p,awnings){
   }
   box(g,white,0,3.51,.329,3.74,.19,1.054)
   if(!officeNames.has(p.name))officeNames.set(p.name,sign(p.name.toUpperCase()))
-  panel(g,officeNames.get(p.name),0,4.202,.148,4.87,1.036)
+  panel(g,officeNames.get(p.name),0,4.202,.148,4.87,1.036).glow=1
   box(g,white,0,5.18,.22,11.92,.25,.56)
  }
 }
@@ -273,6 +316,20 @@ export function buildCity(){
    }
   }else if(p.theme===7)panel(bay,buildingTex[p.id%5],0,7.54,.039,11.7,4.84)
   frontBay(bay,p,awnings)
+  const book=p.theme===8,office=p.theme===7
+  const poolGroup=group(stage,p.wallX,0,p.wallZ)
+  poolGroup.rotation.y=bay.rotation.y;poolGroup.range=42;poolGroup.reach=10
+  lamps.push(poolGroup)
+  pool(poolGroup,spill,0,.49,office?7:9.6,7,.032)
+  for(let side of [-1,1]){
+   const x=side*(office?1.72:book?1.96:p.theme===0?1.54:1.41),y=book?2.76:office?2.31:p.theme===0?1.84:1.93
+   if(p.theme!==0){
+   box(bay,0x243454,x,y,.225,.205,.482,.215)
+   box(bay,0xffeca0,x,y,.326,.138,.335,.112).glow=1
+   for(let s of [-1,1])box(bay,0xbd8644,x,y+s*.184,.321,.196,.04,.16)
+   }
+   if(!office)pool(poolGroup,spill,3.69*side,.55,4.8,4.1,.033)
+  }
  }
  for(let i=0;i<44;i++){
   const g=group(city,sin(i*2.4)*99,0,cos(i*2.4)*99),h=17+27*rnd()
@@ -298,7 +355,7 @@ export function buildCity(){
    cyl(g,ink,0,2.06,0,.089,4.1,.06);cyl(g,navy,0,.37,0,.21,.74,.142)
    box(g,navy,0,4.17,.38,.28,.17,1.06)
    box(g,0xfff1a1,0,4.053,.63,.224,.093,.52).glow=1
-   lamps.push(pool(g,sunshine,0,1.6,4,5))
+   lamps.push(pool(g,spill,0,1.57,6.5,7.3,.036))
   }
   for(let q of roads)for(let k=0;k<4;k++){
    const pivot=group(stage,r,0,q);pivot.rotation.y=k*PI/2
@@ -335,7 +392,8 @@ export function buildCity(){
    bulb.paint=on?[0xff363a,0xffb91e,0x16ff9a][i]:0x38354a;bulb.glow=+on
   }
   for(let [i,g] of canopy.entries())g.rotation.z=.052*sin(t*1.8+i)
-  for(let g of lamps)g.visible=dark>.46
+  for(let g of lamps)g.visible=dark>.34
+  for(const {mesh,day,night} of switches)mesh.paint=dark>.32?night:day
   for(let [i,o] of windows.entries())o.visible=dark>.34+(i%7)*.074
   for(let [i,g] of balloons.entries()){
    let a=i*1.05+t*.011

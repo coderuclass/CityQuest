@@ -1,6 +1,6 @@
-import {accelerator} from './accelerate.js'
-import {RoundedBoxGeometry} from './round.js'
-import * as T from './three.js'
+import {accelerator} from './accelerate.js?v=cast3d-01'
+import {RoundedBoxGeometry} from './round.js?v=cast3d-01'
+import * as T from './three.js?v=cast3d-01'
 export {T}
 export const {sin,cos,PI,abs,min,max,hypot,sqrt}=Math,clamp=(x,a=0,b=1)=>min(b,max(a,x))
 export function group(parent,x=0,y=0,z=0){
@@ -51,7 +51,7 @@ const {floor,ceil,round}=Math
 // same scene graph and geometry, including browsers with GPU acceleration off.
 let W,H,F,half,mid,out,pix,zbuf,night,indoor,sceneCanvas,cachedColor,cachedDepth,viewKey,background
 const view=new T.Matrix4(),mv=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3()
-const projected=Array.from({length:4096},()=>new Float64Array(9))
+const projected=Array.from({length:16384},()=>new Float64Array(9))
 const clipped=Array.from({length:3},()=>new Float64Array(9))
 let near=.12,center=0
 function project(v){
@@ -112,7 +112,7 @@ function tri(a,b,c){
    }
   }else{
    let U=u+du*t+ux*f,V=r+dr*t+rx*f
-   for(;i<end;i++,k+=zx,U+=ux,V+=rx)if(k>zbuf[i]){
+   for(;i<end;i++,k+=zx,g+=sx,U+=ux,V+=rx)if(k>zbuf[i]){
     const inv=1/k,X=U*inv,Y=V*inv,ix=X|0,iy=Y|0,at=ix+iy*tw
     let col=tex[at],alpha=col>>>24
     if(!alpha)continue
@@ -126,7 +126,8 @@ function tri(a,b,c){
      continue
     }
     zbuf[i]=k
-    pix[i]=0xff000000|min(255,(col&255)*red+fr)|(min(255,((col>>8)&255)*green+fg)<<8)|(min(255,((col>>16)&255)*blue+fb)<<16)
+    const luma=faceLight?g:1
+    pix[i]=0xff000000|min(255,(col&255)*red*luma+fr)|(min(255,((col>>8)&255)*green*luma+fg)<<8)|(min(255,((col>>16)&255)*blue*luma+fb)<<16)
    }
   }
  }
@@ -164,7 +165,7 @@ function blend(a,b,t){
  const u=256-t
  return (((a&16711935)*u+(b&16711935)*t)>>>8&16711935)|(((a&65280)*u+(b&65280)*t)>>>8&65280)
 }
-let filtering
+let filtering,faceLight
 const decals=[]
 function draw(o){
  let g=o.geometry,m=o.matrixWorld
@@ -172,14 +173,16 @@ function draw(o){
  const e=mv.elements,z=-e[14],x=e[12],y=e[13]
  if(!g.boundingSphere)g.computeBoundingSphere()
  const r=g.boundingSphere.radius*m.getMaxScaleOnAxis()
- if(z+r<near||z>155+r||abs(x)>(half+abs(center-half))/F*z+side*r||abs(y)>mid/F*z+top*r||r*F<z*1.05)return
+ const c=g.boundingSphere.center
+ const X=x+c.x*e[0]+c.y*e[4]+c.z*e[8],Y=y+c.x*e[1]+c.y*e[5]+c.z*e[9],Z=z-c.x*e[2]-c.y*e[6]-c.z*e[10]
+ if(Z+r<near||Z>155+r||abs(X)>(half+abs(center-half))/F*Z+side*r||abs(Y)>mid/F*Z+top*r||r*F<Z*1.05)return
  if(z>24&&z>F*r*.36)return
  if(z>14&&g.type==="RoundedBoxGeometry"&&r*F<z*8)return
  if(g===sphere&&z>8){if(r*F<z*2.9)return;g=lowSphere}
  const paint=o.paint,lit=o.glow||paint.glow||0,fog=indoor?0:min(.93,max(0,(z-5)*.009))*(1-.56*lit)
- const n=night*(1-lit),w=1-fog
- fr=(164-110*night)*fog;fg=(216-153*night)*fog;fb=(255-130*night)*fog
- tex=paint.data;shade=o.shadow;two=o.both
+ const n=night*(1-lit)*(paint.fabric?.52:.69),w=1-fog
+ fr=(164-95*night)*fog;fg=(216-136*night)*fog;fb=(255-130*night)*fog
+ faceLight=!!paint.resident;tex=paint.data;shade=o.shadow;two=o.both
  if(tex){
   let src=paint
   if(g===plane&&!shade&&paint.source&&z>0){
@@ -204,7 +207,15 @@ function draw(o){
  for(let i=0,j=0;j<pos.length;i++,j+=3){
   const a=pos[j],b=pos[j+1],c=pos[j+2],p=projected[i]
   p[0]=e[0]*a+e[4]*b+e[8]*c+x;p[1]=e[1]*a+e[5]*b+e[9]*c+y;p[2]=z-e[2]*a-e[6]*b-e[10]*c
-  if(tex){p[4]=.001+uv[i*2]*(tw-1.002);p[5]=.001+(1-uv[i*2+1])*(th-1.002)}
+  if(tex){p[4]=.001+uv[i*2]*(tw-1.002);p[5]=.001+(1-uv[i*2+1])*(th-1.002)
+   if(faceLight){
+    const a=norm[j],b=norm[j+1],c=norm[j+2]
+    const X=M[0]*a+M[3]*b+M[6]*c,Y=M[1]*a+M[4]*b+M[7]*c,Z=M[2]*a+M[5]*b+M[8]*c
+    const inv=1/max(1e-8,sqrt(X*X+Y*Y+Z*Z))
+    const key=max(0,(-.38*X+.50*Y+.77*Z)*inv)
+    p[3]=paint.sculpt?.70+.33*key+.105*Y*inv+.26*max(0,(X-Z*.45)*inv):.865+.19*key+.066*Y*inv+.105*max(0,(X-Z*.4)*inv)
+   }
+  }
   else{
    let a=norm[j],b=norm[j+1],c=norm[j+2]
    const L=(a*lx+b*ly+c*lz)/sqrt((M[0]*a+M[3]*b+M[6]*c)**2+(M[1]*a+M[4]*b+M[7]*c)**2+(M[2]*a+M[5]*b+M[8]*c)**2)

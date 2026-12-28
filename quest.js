@@ -1,11 +1,11 @@
-import {customers,browse} from './customers.js'
-import {makeDeck,loadPictures,library} from './collection.js'
-import {soundtrack} from './music.js'
-import {puzzle,burst,hidingPlaces,origin} from './jigsaw.js'
-import {createFleet,createTraffic,trafficStep,driveStep,driveRoute,exitSpot,approach,touchesCar,walkingPath} from './drive.js'
-import {render} from './city3.js'
-import {startWalk,animate} from './motion.js'
-import {roads,blocks,free,doors,landmarks} from './layout.js'
+import {customers,browse} from './customers.js?v=cast3d-01'
+import {makeDeck,loadPictures,library} from './collection.js?v=cast3d-01'
+import {soundtrack} from './music.js?v=cast3d-01'
+import {puzzle,burst,hidingPlaces,origin} from './jigsaw.js?v=cast3d-01'
+import {createFleet,createTraffic,trafficStep,driveStep,driveRoute,exitSpot,approach,touchesCar,walkingPath} from './drive.js?v=cast3d-01'
+import {render} from './city3.js?v=cast3d-01'
+import {startWalk,animate} from './motion.js?v=cast3d-01'
+import {roads,blocks,free,doors,landmarks} from './layout.js?v=cast3d-01'
 const $=id=>document.getElementById(id),{sin,cos,PI,hypot,atan2,abs,min,max}=Math,cap=(n,l,h)=>min(max(l,n),h)
 const cast=[
  {name:'Mia',place:'Starbucks',x:-7.8,z:28,style:1,fact:'CoderU students build robots together.'},

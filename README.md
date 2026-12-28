@@ -1,18 +1,16 @@
 # CoderU City Quest
 
-A 3D robot puzzle hunt for desktop browsers. Each new hunt moves the hiding spots. Choose Nova or Axel, then collect 9 pieces on Easy, 16 on Medium or 25 on Hard.
+A desktop 3D puzzle hunt. Choose Nova or Axel, then collect 9 pieces on Easy, 16 on Medium or 25 on Hard. Each difficulty includes 10 pictures with randomized hiding spots.
 
-## Publish on GitHub Pages
+## Updating the existing game
 
-1. Extract the ZIP. Find the folder that contains `index.html`, `quest.js` and the `pictures` folder.
-2. Sign in at [GitHub](https://github.com/new) and create an empty repository named `coderu-city-quest`. On the free plan, use a public repository only if you are comfortable sharing the game code, images and audio publicly.
-3. In the new repository, select **uploading an existing file**. For an initialized repository use **Add file → Upload files**.
-4. Drag the extracted contents into the upload area, including the entire `pictures` folder. Do not upload the ZIP or its enclosing folder. Choose **Commit changes**. Check that `index.html` appears at the top level and that `pictures` contains four WebP files.
-5. Go to **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, choose **main** and **/ (root)**, then **Save**. If you named your default branch differently, choose that branch.
-6. Once deployment finishes, use **Visit site** in Pages settings. The usual address is `https://YOUR-USERNAME.github.io/coderu-city-quest/`. Replace YOUR-USERNAME with your GitHub username or organization name. Test the link in a private browser window before sharing it.
+This package is a complete static site. Extract the ZIP and select every file alongside `index.html`, including the JavaScript modules, images, fonts, music and license notices. Upload the files together at the top level of the existing [CityQuest repository](https://github.com/coderuclass/CityQuest). Keep the filenames and capitalization intact. Commit them together to the branch used for the published game.
 
-[GitHub file uploads](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Once the deployment finishes, open [CoderU City Quest](https://coderuclass.github.io/CityQuest/) in a fresh browser tab. Start a hunt and approach a resident to see the new 3D characters. The separate character viewer is optional and can run locally.
 
+## Character rendering
+
+The game generates 18 NPC designs for pedestrians, shop staff and customers. Their faces use 3D profiles, curved eye surfaces, animated lids, modeled lips and sculpted hair. The game switches to a lighter mesh at a distance. The body animation, clothing and expressions run locally. The character models are embedded in `rig.js`. Puzzle artwork is included in `collection.js`.
 ## Other hosting and local testing
 
 Any static web host that serves HTML and JavaScript modules can serve this folder. Use the directory containing `index.html` as the site root. No build command, database or API key is needed. The fonts, music, illustrations and 3D engine are included.

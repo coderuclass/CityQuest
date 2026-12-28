@@ -1,4 +1,4 @@
-import * as T from './three.js'
+import * as T from './three.js?v=cast3d-01'
 // Batch repeated architecture and articulated parts by geometry, not by character.
 // A single draw can contain every painted window ledge, wheel spoke or shoe.
 export function accelerator(){
@@ -41,6 +41,11 @@ export function accelerator(){
   const settings={map,side:both?T.DoubleSide:T.FrontSide,transparent:!!decal,depthWrite:!decal}
   if(p.glow===1)return new T.MeshBasicMaterial({...settings,alphaTest:.5})
   if(unlit||decal)return new T.MeshBasicMaterial(settings)
+  if(p.sculpt){
+   const skin=new T.MeshStandardMaterial({...settings,color:0xcccccc,roughness:.69,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.19})
+   skin.userData.sculpt=true
+   return skin
+  }
   if(p.fabric)return new T.MeshLambertMaterial({...settings,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.39,color:0xbebebe})
   if(map)return new T.MeshLambertMaterial({...settings,emissive:0xffffff,emissiveMap:map,emissiveIntensity:p.glow})
   return new T.MeshStandardMaterial({...settings,roughness:.71,metalness:.018})
@@ -86,16 +91,17 @@ export function accelerator(){
   key.position.set(Math.round(camera.position.x)+27,51,Math.round(camera.position.z)+16)
   key.target.position.set(Math.round(camera.position.x),0,Math.round(camera.position.z))
   key.castShadow=!inside
-  key.intensity=inside?1.71:2.42-n*1.38
+  key.intensity=inside?1.71:2.42-n*.92
   key.color.copy(sunlit).lerp(moonlit,n)
-  sky.intensity=(inside?2.44:1.94)-n*1.16
-  sky.color.setRGB(1-n*.66,1-n*.48,1)
-  edge.intensity=1.2-.69*n
+  sky.intensity=(inside?2.44:1.94)-n*.69
+  sky.color.setRGB(1-n*.42,1-n*.27,1)
+  edge.intensity=1.2-.37*n
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(const b of batches.values())b.count=0
   collect(scene)
   for(const b of batches.values()){
    b.visible=b.count>0
+   if(b.material.emissiveMap&&b.castShadow)b.material.emissiveIntensity=b.material.userData.sculpt?.19+.155*n:.39+.16*n
    if(!b.visible)continue
    b.instanceMatrix.needsUpdate=true
    if(b.instanceColor)b.instanceColor.needsUpdate=true

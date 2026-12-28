@@ -1,5 +1,5 @@
-import {group,oval,rounded,box,cyl,PI,pool,shape,T,abs} from './stage.js'
-import {shadow,logo} from './district.js'
+import {group,oval,rounded,box,cyl,PI,pool,shape,T,abs} from './stage.js?v=cast3d-01'
+import {shadow,logo} from './district.js?v=cast3d-01'
 const tire=0x171831,navy=0x222a49,steel=0xa0b9d1,rim=0xc9e7ff,red=0xff3631
 const colors=[0xfc4235,0x12a8e5,0xffaa13,0x734af1,0xff7732,0x22d2a7,0xf25285]
 const ring=new T.TorusGeometry(.303,.092,6,16)

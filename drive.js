@@ -1,4 +1,4 @@
-import {roads,parked,free,blocked,route} from './layout.js'
+import {roads,parked,free,blocked,route} from './layout.js?v=cast3d-01'
 const {PI,sin,cos,hypot,abs,min,max,sign,atan2}=Math
 const clamp=(x,a,b)=>min(b,max(a,x))
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z)

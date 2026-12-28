@@ -3,7 +3,7 @@ import {makeDeck,loadPictures,library} from './collection.js?v=cast3d-01'
 import {soundtrack} from './music.js?v=cast3d-01'
 import {puzzle,burst,hidingPlaces,origin} from './jigsaw.js?v=cast3d-01'
 import {createFleet,createTraffic,trafficStep,driveStep,driveRoute,exitSpot,approach,touchesCar,walkingPath} from './drive.js?v=cast3d-01'
-import {render} from './city3.js?v=cast3d-01'
+import {render} from './city3.js?v=freehunt-01'
 import {startWalk,animate} from './motion.js?v=cast3d-01'
 import {roads,blocks,free,doors,landmarks} from './layout.js?v=cast3d-01'
 const $=id=>document.getElementById(id),{sin,cos,PI,hypot,atan2,abs,min,max}=Math,cap=(n,l,h)=>min(max(l,n),h)
@@ -36,7 +36,7 @@ let aim=0,tilt=0,turnRate=0,velocityX=0,velocityZ=0,airSpeed=0
 function steady(){aim=angle;tilt=turnRate=velocityX=velocityZ=airSpeed=hero.jump=hero.run=hero.speedNow=0}
 let staff,shoppers=[],places=[],spots=[],opening=null
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const guidance=['Follow the golden trail to each hiding spot.','Find the gold markers on your map.','Search without markers. Watch for sparkles.']
+const guidance=['Use the distance marker to find each hiding spot.','Find the gold markers on your map.','Search without markers. Watch for sparkles.']
 const clock=t=>Math.floor(Math.round(t)/60)+':'+String(Math.round(t)%60).padStart(2,'0')
 const locals=[
  ['Max',-7.8,19,'CoderU teaches coding, robotics and AI.'],
@@ -50,7 +50,7 @@ const hero={x:-.55,z:39,a:0,phase:0,walk:0}
 let slow=0,level=0,angle=0,time=0,room=false,actors=[],goal=cast[0],near=null,keys={},mode='',last=performance.now(),mouse=null,sound=true,ac
 const pin=$('pin'),talk=$('talk'),panel=$('panel')
 const levels=['Easy','Medium','Hard'],found=new Set()
-let lighting=0,light=0,trail=[],joy=[0,0],toastTimer
+let lighting=0,light=0,joy=[0,0],toastTimer
 function notify(text){clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2600)}
 function personal(){try{return +localStorage.getItem('city-best-'+(level+3))||0}catch{return 0}}
 function select(group,i){
@@ -218,8 +218,8 @@ function frame(now){
  }
  let targetLight=lighting===0?cap(.5-.75*cos(time*PI/65),0,1):lighting===2?1:0
  light=cap(targetLight,light-dt*.83,light+dt*.83)
- trail=path();compassStep()
- let waypoint=trail[0]
+ const route=path();compassStep()
+ let waypoint=route[0]
  let g=render({hero,angle,pitch:tilt,actors,goal:waypoint,time,room,light,found,ride,fleet,traffic,spots,level,picture,opening,fast:slow>3&&(ride||hero.walk>.15)})
  if(opening){
   if(opening.phase>=1){
@@ -234,11 +234,11 @@ function frame(now){
   return
  }
  let total=0,lastPoint=hero
- for(let p of trail){total+=hypot(p.x-lastPoint.x,p.z-lastPoint.z);lastPoint=p}
+ for(let p of route){total+=hypot(p.x-lastPoint.x,p.z-lastPoint.z);lastPoint=p}
  if(g){
   pin.style.left=g.x+'px';pin.style.top=cap(g.y,145,innerHeight-65)+'px'
   $('meters').textContent=Math.ceil(total)+' m'
-  $('diamond').firstChild.textContent=g.off?(g.dir>0?'›':'‹'):trail.length>1?'•':'!'
+  $('diamond').firstChild.textContent=g.off?(g.dir>0?'›':'‹'):route.length>1?'•':'!'
  }
  near=nearby()
  pin.hidden=!g||near===goal||!!ride&&total<6
@@ -316,7 +316,6 @@ function drawMap(el,full=false){
  for(let d of roads){rect(d-5,-57,10,114,'#8c98aa');rect(-57,d-5,114,10,'#8c98aa')}
  for(let [x,z] of blocks){rect(x,z,24,24,'#182543');for(let i of [0,1])for(let j of [0,1])rect(x+1+i*11.5,z+1+j*11.5,10.5,10.5,'#526580')}
  rect(-8,-56,14,3,'#c39bec')
- g.lineWidth=full?1:.55;g.strokeStyle='#ffdd49';g.beginPath();g.moveTo(hero.x,hero.z);for(let p of (full?path():trail))g.lineTo(p.x,p.z);g.stroke()
  }else{rect(-9,-8,18,17,'#7c503a');rect(-7.9,-7,15.8,15,'#dca671');rect(-5,-5,10,12,'#af5e63')}
  if(!room)for(let p of fleet)if(p!==ride){
  g.save();g.translate(p.x,p.z);g.rotate(p.a);g.scale(1/k,1/k)
@@ -326,7 +325,6 @@ function drawMap(el,full=false){
  if(!room)for(let p of doors)if(p.landmark==null)rect(p.x-.7,p.z-.7,1.4,1.4,'#b3e6ff')
  if(room){
  rect(-5,-2.65,3.2,.82,'#51322e')
- if(goal&&(level===0||goal===exitDoor)){g.strokeStyle='#ffdd49';g.lineWidth=.28;g.beginPath();g.moveTo(hero.x,hero.z);g.lineTo(goal.x,goal.z);g.stroke()}
  }
  const markers=room?[staff,exitDoor,...spots]:places.map(p=>p.inside||p)
  for(let [i,p] of markers.entries()){

@@ -1,4 +1,4 @@
-import {T,accelerated,paint,point,PI,cos,sin,hypot,abs,max,min,clamp,group,pool,box,texture} from './stage.js?v=cast3d-01'
+import {T,accelerated,paint,point,PI,cos,sin,hypot,abs,max,min,clamp,group,pool,texture} from './stage.js?v=cast3d-01'
 import {sky,logo,shadow,buildCity,roomSet,hidingSpot} from './district.js?v=cast3d-01'
 import {character} from './rig.js?v=cast3d-01'
 import {vehicle} from './rides.js?v=cast3d-01'
@@ -7,7 +7,7 @@ const {city,step}=buildCity()
 const canvas=document.querySelector('#city'),ctx=canvas.getContext('2d',{alpha:false})
 const postAnchor=new T.Vector3(),camera=new T.PerspectiveCamera(),scene=group(),movers=group(city),indoors=new Map()
 const heroes=[0,1].map(k=>character(scene,k,0,false,logo))
-const people=new Map(),cars=[],treasures=[],trail=[]
+const people=new Map(),cars=[],treasures=[]
 const blob=pool(scene,shadow,0,0,1.52,1.05,.065)
 const ease=(speed,dt)=>1-Math.exp(-speed*dt)
 let lastRoom=-1,lastRide,lastFleet,lastSpots,base,cast,arm,pitch=-.132,zoom=0
@@ -166,23 +166,6 @@ export function render(s){
    const v=post.getWorldPosition(postAnchor)
    const back=(camera.position.x-v.x)*sin(g.rotation.y)+(camera.position.z-v.z)*cos(g.rotation.y)
    post.visible=back>0||hypot(v.x-camera.position.x,v.z-camera.position.z)>5.95
-  }
- }
- const target=s.goal,d=target?hypot(target.x-hero.x,target.z-hero.z):0
- for(let i=0;i<25;i++){
-  if(!trail[i]){
-   const node=group(scene)
-   for(let k of [-1,1]){
-    const chevron=box(node,0xffdf36,k*.125,0,0,.345,.03,.096);chevron.rotation.y=-k*.57;chevron.glow=1
-   }
-   trail.push(node)
-  }
-  let q=trail[i],f=1.53+1.63*i
-  q.visible=f<d-.67
-  if(q.visible){
-   q.position.set(hero.x+(target.x-hero.x)*f/d,.082,hero.z+(target.z-hero.z)*f/d)
-   q.rotation.y=-Math.atan2(target.x-hero.x,hero.z-target.z)
-   q.scale.setScalar(.93+.14*sin(5*t-i))
   }
  }
  paint(ctx,camera,scene,room?0:light,!!room)

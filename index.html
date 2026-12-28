@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CoderU City Quest • Robot Puzzle Hunt</title><link rel="preload" href="puzzle-cover.webp" as="image" fetchpriority="high"><link rel="icon" href="logo.png"><link rel="stylesheet" href="game.css"></head>
+<body class="lobbyOpen">
+<main id="start"><button class="musicSwitch" aria-label="Background music"></button>
+<div class="lobby">
+<img src="logo.png" width="145" alt="CoderU">
+<h1>CITY <i>QUEST</i></h1>
+<div class="subtitle">ROBOT PUZZLE HUNT</div>
+<div id="teaser"><div class="previewArt" aria-hidden="true"></div><div><b id="puzzleName" aria-live="polite"></b><p>Search bushes, palms and boxes. New hiding spots every hunt!</p></div></div>
+<h3>Choose your hero</h3>
+<div class="picks" id="characters">
+<button aria-pressed="true"><span class="portrait nova"></span>Nova<b aria-hidden="true">✓</b></button>
+<button aria-pressed="false"><span class="portrait axel"></span>Axel<b aria-hidden="true">✓</b></button>
+</div>
+<h3 class="difficultyHead">Difficulty <span>10 pictures per level</span></h3>
+<div class="picks" id="levels"><button aria-pressed="true">Easy<small>9 pieces</small></button><button aria-pressed="false">Medium<small>16 pieces</small></button><button aria-pressed="false">Hard<small>25 pieces</small></button></div>
+<div id="best" aria-live="polite"></div>
+<button id="begin" disabled>Loading city…</button>
+</div>
+</main>
+
+<canvas id="city" aria-label="3D city. Use W A S D or the arrow keys to walk. Drag to look around."></canvas>
+<canvas id="heading" width="680" height="96" aria-label="View direction"></canvas><header><div class="brand"><img src="logo.png" alt="CoderU"><span>CITY <i>QUEST</i></span></div>
+<button id="quest" title="View puzzle (P)"><span id="thumbnail"></span><div><label id="step"></label><strong id="task"></strong><div id="bars"></div></div></button><div id="score"></div></header>
+<nav><button id="lighting"  title="Change lighting" aria-label="Change lighting">Auto</button><button class="musicSwitch" aria-label="Background music"></button><button id="audio" aria-label="Game effects" title="Toggle game effects"></button><button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4c-2 1-3 2-3 4M12 20v.1"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button></nav>
+<div id="reveal" hidden></div><div id="pin" aria-hidden="true"><span id="meters"></span><b id="diamond"><em>!</em></b></div>
+<button id="map" aria-label="Open city map"><canvas id="radar" width="400" height="400"></canvas><span>M</span></button>
+<footer>© CoderU Education Technology LLP</footer>
+<button id="talk" hidden></button>
+<aside id="walkKeys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 3v6"/></svg> Drag to look</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span><kbd>E</kbd> Interact</span></aside>
+<aside id="driveKeys" hidden><span><kbd>W</kbd> Gas</span><span><kbd>A</kbd><kbd>D</kbd> Steer</span><span><kbd>S</kbd> Reverse</span><span><kbd>Space</kbd> Brake</span></aside>
+<div id="instruments" hidden>
+<div id="junction" hidden></div>
+<div id="dash"><div class="gauge"><svg viewBox="0 0 110 88"><path d="M14 79A48 48 0 1 1 96 79"/><path id="dial" pathLength="100" d="M14 79A48 48 0 1 1 96 79"/></svg><b id="speed">0</b><small>km/h</small></div>
+<div><span id="gear">P</span><b id="model"></b><div id="driveNote"></div></div></div></div>
+<button id="footBrake" aria-label="Hold to brake">Brake</button>
+<section id="overlay"  hidden><article id="panel" role="dialog" aria-modal="true" aria-label="Game menu"></article></section>
+<div id="toast" hidden role="status"></div><div id="stick" aria-label="Drag to move"><b></b></div>
+<script type="module" src="quest.js"></script></body></html>

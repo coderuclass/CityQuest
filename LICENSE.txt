@@ -1,0 +1,50 @@
+CoderU City Quest
+Proprietary Game License
+
+© 2026 CoderU Education Technology LLP. All rights reserved.
+
+Scope
+
+This license covers the original code, artwork, puzzles, text, music
+and other content of CoderU City Quest only to the extent that CoderU
+Education Technology LLP (CoderU) owns or controls the relevant rights.
+
+Permitted use
+
+CoderU grants you a worldwide, non-exclusive, non-transferable license
+to play the game for personal enjoyment or learning. Teachers and
+schools may also display the game in class, let students play it and
+share links to copies hosted or authorized by CoderU. These permissions
+include making the copies needed to run the game on personal or school
+devices.
+
+No fee or royalty is due for these uses. The license lasts for the
+duration of the applicable copyright, provided you comply with these
+terms.
+
+Uses requiring written permission
+
+Except as permitted above or under the exceptions below, you must
+obtain prior written permission from CoderU to do any of the following:
+
+- Copy, modify, translate, rebrand or redistribute the game or its
+  components.
+- Publish or host a separate copy of the game for others to access.
+- Sell, rent, sublicense or charge for access to the game, or include
+  it in another product or service.
+- Reuse the game's code, artwork, audio or puzzles in other projects.
+- Remove or alter copyright, attribution or license notices.
+
+Third-party materials and other rights
+
+Third-party software, fonts and other materials remain subject to
+their own licenses. See the accompanying Three.js, Fredoka, Nunito
+and title font license files. Third-party names and trademarks belong
+to their respective owners.
+
+This license does not limit rights granted by applicable law, by a
+separate written agreement with CoderU or by the applicable terms of
+a hosting platform, including rights to view and fork a public
+repository on GitHub.
+
+For additional permissions, contact CoderU Education Technology LLP.
